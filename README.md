@@ -19,7 +19,7 @@ Install the dependencies listed in `PlaylistManager/manifest.json` into a Beat S
 dotnet build PlaylistManager/PlaylistManager.csproj -c Release "-p:BeatSaberDir=C:\path\to\Beat Saber" -p:DisableCopyToGame=true -p:DisableZipRelease=true
 ```
 
-The DLL is written to `PlaylistManager/bin/Release/netstandard2.1/`. No release binary is published in this repository yet.
+The DLL is written to `PlaylistManager/bin/Release/netstandard2.1/`. For a prebuilt version, see the [GitHub releases](https://github.com/mxrnyx/PlaylistManager/releases).
 
 ## Credits and license
 
