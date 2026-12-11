@@ -1,8 +1,9 @@
-﻿<bg id='root' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
-	<primary-button text='ℹ' italics='false' hover-hint='View Playlist Info' on-click='details-click' anchor-pos-x='-23' anchor-pos-y='0' />
-	<icon-button id='sync-button' icon='PlaylistManager.Icons.Sync.png' anchor-pos-x='51' anchor-pos-y='-3' hover-hint='Sync Playlist' on-click='sync-click' interactable='~playlist-not-downloading' />
+<bg id='root' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
 	<vertical>
 		<button text='⏬ Download' italics='false' on-click='download-click' hover-hint='~download-hint' interactable='~download-interactable' />
+		<button id='sync-button' text='⟳ Sync' italics='false' on-click='sync-click' hover-hint='Replace the local playlist with its latest version from BeatLeader.' interactable='~playlist-not-downloading' />
+		<button id='upload-button' text='⬆ Publish' italics='false' on-click='upload-click' hover-hint='Create a BeatLeader playlist or publish changes to the linked playlist.' interactable='~upload-interactable' />
+		<button text='ℹ Info' italics='false' on-click='details-click' hover-hint='View Playlist Info' />
 		<button text='🗑 Delete' italics='false' on-click='delete-click' hover-hint='~delete-hint' interactable='~playlist-not-downloading' />
 	</vertical>
 </bg>

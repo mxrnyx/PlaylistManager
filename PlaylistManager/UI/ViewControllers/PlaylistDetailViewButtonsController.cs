@@ -39,6 +39,7 @@ namespace PlaylistManager.UI
         private BeatSaberPlaylistsLib.PlaylistManager parentManager;
         private List<IPlaylistSong> _missingSongs;
         private DownloadQueueEntry _downloadQueueEntry;
+        private bool _isUploading;
 
         public event Action<IReadOnlyList<BeatmapLevelPack>, int> LevelCollectionTableViewUpdatedEvent;
         public event PropertyChangedEventHandler PropertyChanged;
@@ -48,6 +49,9 @@ namespace PlaylistManager.UI
 
         [UIComponent("sync-button")]
         private readonly Transform syncButtonTransform;
+
+        [UIComponent("upload-button")]
+        private readonly Transform uploadButtonTransform;
 
         internal PlaylistDetailViewButtonsController(IHttpService siraHttpService, PlaylistSequentialDownloader playlistDownloader, LevelPackDetailViewController levelPackDetailViewController,
             PopupModalsController popupModalsController, PlaylistDetailsViewController playlistDetailsViewController, AnnotatedBeatmapLevelCollectionsViewController annotatedBeatmapLevelCollectionsViewController, Loader loader, UBinder<Plugin, PluginMetadata> pluginMetadata, BSMLParser bsmlParser,
@@ -68,8 +72,8 @@ namespace PlaylistManager.UI
         public void Initialize()
         {
             bsmlParser.Parse(BeatSaberMarkupLanguage.Utilities.GetResourceContent(pluginMetadata.Assembly, "PlaylistManager.UI.Views.PlaylistDetailViewButtons.bsml"), levelPackDetailViewController._detailWrapper.gameObject, this);
-            syncButtonTransform.transform.localScale *= 0.6f;
             syncButtonTransform.gameObject.SetActive(false);
+            uploadButtonTransform.gameObject.SetActive(false);
             rootTransform.gameObject.SetActive(false);
 
             levelPackDetailViewController.didActivateEvent += PackViewActivated;
@@ -197,6 +201,7 @@ namespace PlaylistManager.UI
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DownloadHint)));
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DeleteHint)));
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PlaylistNotDownloading)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(UploadInteractable)));
             }
         }
 
@@ -239,6 +244,69 @@ namespace PlaylistManager.UI
 
         [UIValue("playlist-not-downloading")]
         private bool PlaylistNotDownloading => DownloadQueueEntry == null;
+
+        [UIValue("upload-interactable")]
+        private bool UploadInteractable => !_isUploading && PlaylistNotDownloading;
+
+        #endregion
+
+        #region BeatLeader Publish
+
+        [UIAction("upload-click")]
+        private async Task UploadPlaylistToBeatLeaderAsync()
+        {
+            var playlist = selectedPlaylist;
+            var manager = parentManager;
+            if (playlist == null || manager == null || _isUploading)
+            {
+                return;
+            }
+
+            var hasBeatLeaderId = playlist.TryGetCustomData("id", out var playlistId)
+                                  && !string.IsNullOrWhiteSpace(Convert.ToString(playlistId));
+
+            _isUploading = true;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(UploadInteractable)));
+            try
+            {
+                popupModalsController.ShowLoadingModal(rootTransform, hasBeatLeaderId
+                    ? "Publishing playlist to BeatLeader..."
+                    : "Creating playlist on BeatLeader...");
+                manager.StorePlaylist(playlist);
+                var handler = manager.DefaultHandler ?? PlaylistLibUtils.playlistManager.DefaultHandler;
+                if (handler == null)
+                {
+                    throw new InvalidOperationException("No playlist serializer is available.");
+                }
+
+                var remoteCustomData = await BeatLeaderPlaylistUploader.UploadAsync(playlist, handler);
+                var createdOnBeatLeader = !hasBeatLeaderId
+                                          || (remoteCustomData.TryGetValue("id", out var returnedId)
+                                              && !string.Equals(Convert.ToString(playlistId), Convert.ToString(returnedId), StringComparison.Ordinal));
+                foreach (var entry in remoteCustomData)
+                {
+                    playlist.SetCustomData(entry.Key, entry.Value);
+                }
+
+                playlist.RaisePlaylistChanged();
+                manager.StorePlaylist(playlist);
+                popupModalsController.DismissLoadingModal();
+                popupModalsController.ShowOkModal(rootTransform, createdOnBeatLeader
+                    ? "Playlist created on BeatLeader!"
+                    : "Playlist published to BeatLeader!", null);
+            }
+            catch (Exception e)
+            {
+                popupModalsController.DismissLoadingModal();
+                Plugin.Log.Error($"Could not publish playlist to BeatLeader: {e}");
+                popupModalsController.ShowOkModal(rootTransform, $"Could not publish playlist: {e.Message}", null);
+            }
+            finally
+            {
+                _isUploading = false;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(UploadInteractable)));
+            }
+        }
 
         #endregion
 
@@ -344,12 +412,16 @@ namespace PlaylistManager.UI
                 {
                     syncButtonTransform.gameObject.SetActive(false);
                 }
+
+                uploadButtonTransform.gameObject.SetActive(true);
             }
             else
             {
                 selectedPlaylist = null;
                 this.parentManager = null;
                 MissingSongs = null;
+                syncButtonTransform.gameObject.SetActive(false);
+                uploadButtonTransform.gameObject.SetActive(false);
                 rootTransform.gameObject.SetActive(false);
             }
         }

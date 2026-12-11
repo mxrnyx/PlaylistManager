@@ -1,42 +1,26 @@
-<img src="https://github.com/rithik-b/PlaylistManager/blob/master/PlaylistManager/Icons/Logo.png?raw=true" alt="Logo created by Interz" width="256" height="256">
+# PlaylistManager for Beat Saber 1.40.8
 
-# PlaylistManager
-Load, Create, Edit, Organize Playlists and Download their Songs in Beat Saber.
+A fork of [Kuurama/PlaylistManager](https://github.com/Kuurama/PlaylistManager), based on its `1.40.2` branch and adapted for Beat Saber 1.40.8. The original project is [rithik-b/PlaylistManager](https://github.com/rithik-b/PlaylistManager).
 
 ## Features
-- View Playlists
-	- View songs
-	- View metadata such as title, author, description and cover image
-	- View suggested difficulties
-- Edit Playlists
-	- Add custom songs and OST songs to playlists (along with specific difficulties)
-	- Remove songs from playlists
-	- Edit the title, author and cover image
-- Manage Playlists
-	- Create playlists
-	- Delete playlists
-	- Create folders to store playlists in
-	- Delete folders
-- Download missing songs in playlists
-- Sync some playlists with the internet (example map pools)
 
-## Download
-Download the latest version of the mod (v1.6.4) [here](https://github.com/rithik-b/PlaylistManager/releases/tag/1.6.4 "here").
-To install, move the dll to your Plugins folder.
+- Browse, create, edit, organize and download playlists, including folders in the playlist grid.
+- Configure the number of playlist columns. A smaller column count enables vertical scrolling for larger collections.
+- **Sync** retrieves the latest version of a playlist from its sync URL.
+- **Publish** creates or updates a BeatLeader playlist using the existing BeatLeader login.
 
-**SongCore**, **BeatSaverSharp**, **BeatSaberMarkupLanguage (BSML)**, **SiraUtil** and **BeatSaberPlaylistsLib** are required for this mod, so please download the latest version from ModAssistant.
+The 1.40.8 build compiled against a modded game installation. Playlist navigation and BeatLeader actions have not been independently verified in game.
 
-## Usage instructions
-To view instructions on how to access all the features of the mod, [click here.](https://github.com/rithik-b/PlaylistManager/blob/master/Guides/GettingStarted.md)
+## Build
 
-## Issues and Support
-If you encounter any issues with this mod, DM me on Discord PixelBoom#0001 or file an Issue on GitHub and I'll fix it as soon as I can For support with the mod, DM me or ask a question on the #pc-help channel on the BSMG discord
+Install the dependencies listed in `PlaylistManager/manifest.json` into a Beat Saber 1.40.8 installation. With a .NET SDK installed, build using PowerShell:
 
-## Contribution
-If you're a developer and would like to contribute to this mod, your contributions are welcome! Just submit a PR and I will take a look at it.
+```powershell
+dotnet build PlaylistManager/PlaylistManager.csproj -c Release "-p:BeatSaberDir=C:\path\to\Beat Saber" -p:DisableCopyToGame=true -p:DisableZipRelease=true
+```
 
-## Special Thanks
-Huge thanks for both Auros and Zingabopp for their co-operation as well as their contribution to this mod.
-Auros helped me do a full plugin rewrite with Zenject, allowing for a more optimized mod and Zingabopp created the BeatSaberPlaylistsLib library, which is what I depend on with this mod.
+The DLL is written to `PlaylistManager/bin/Release/netstandard2.1/`. No release binary is published in this repository yet.
 
-![Screenshot](https://github.com/rithik-b/PlaylistManager/blob/master/img/screenshot.png?raw=true)
+## Credits and license
+
+PlaylistManager was created by PixelBoom and contributors. This fork builds on Kuurama's work; see the original [usage guide](https://github.com/rithik-b/PlaylistManager/blob/master/Guides/GettingStarted.md) and [GPL-3.0 license](LICENSE).
